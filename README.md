@@ -6,7 +6,7 @@ Tab Out is a Chrome extension that replaces your new tab page with a dashboard o
 
 No server. No account. No external API calls. Just a Chrome extension.
 
-This version is developed as a personal fork based on the original open-source project by [Zara](https://github.com/zarazhangrui/tab-out).
+**Note:** This version is developed as a personal fork based on the original open-source project by [Zara](https://github.com/zarazhangrui/tab-out).
 
 ---
 
