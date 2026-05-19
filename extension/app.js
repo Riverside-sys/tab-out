@@ -26,6 +26,35 @@
 // All open tabs — populated by fetchOpenTabs()
 let openTabs = [];
 
+const CHROME_NEW_TAB_URL = 'chrome://new-tab-page/';
+
+function getExtensionDetailsUrl() {
+  return `chrome://extensions/?id=${chrome.runtime.id}`;
+}
+
+function isTabOutPageUrl(url) {
+  if (!url) return false;
+  const extensionPageUrl = `chrome-extension://${chrome.runtime.id}/index.html`;
+  return url === extensionPageUrl || url === 'chrome://newtab/';
+}
+
+async function openChromeNewTab(notify = showToast) {
+  try {
+    const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!activeTab || !activeTab.id) throw new Error('No active tab found');
+
+    const updatedTab = await chrome.tabs.update(activeTab.id, { url: CHROME_NEW_TAB_URL });
+    if (isTabOutPageUrl(updatedTab && (updatedTab.pendingUrl || updatedTab.url))) {
+      throw new Error('Chrome kept the Tab Out override active');
+    }
+  } catch {
+    if (typeof notify === 'function') {
+      notify('Chrome blocked the direct switch. Opening extension settings.');
+    }
+    await chrome.tabs.create({ url: getExtensionDetailsUrl(), active: true });
+  }
+}
+
 /**
  * fetchOpenTabs()
  *
@@ -287,6 +316,55 @@ async function dismissSavedTab(id) {
 /* ----------------------------------------------------------------
    UI HELPERS
    ---------------------------------------------------------------- */
+
+const THEME_LIGHT = 'light';
+const THEME_DARK = 'dark';
+
+function normalizeTheme(theme) {
+  return theme === THEME_DARK ? THEME_DARK : THEME_LIGHT;
+}
+
+async function getStoredTheme() {
+  try {
+    const { theme } = await chrome.storage.local.get('theme');
+    return normalizeTheme(theme);
+  } catch {
+    return THEME_LIGHT;
+  }
+}
+
+function updateThemeToggle(theme) {
+  const toggle = document.getElementById('themeToggle');
+  if (!toggle) return;
+
+  const isDark = theme === THEME_DARK;
+  toggle.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+  toggle.title = isDark ? 'Switch to light theme' : 'Switch to dark theme';
+  toggle.textContent = isDark ? 'Light' : 'Dark';
+}
+
+function applyTheme(theme) {
+  const nextTheme = normalizeTheme(theme);
+  document.documentElement.dataset.theme = nextTheme;
+  updateThemeToggle(nextTheme);
+  return nextTheme;
+}
+
+async function initTheme() {
+  const theme = await getStoredTheme();
+  applyTheme(theme);
+}
+
+async function toggleTheme() {
+  const currentTheme = normalizeTheme(document.documentElement.dataset.theme);
+  const nextTheme = currentTheme === THEME_DARK ? THEME_LIGHT : THEME_DARK;
+  applyTheme(nextTheme);
+  try {
+    await chrome.storage.local.set({ theme: nextTheme });
+  } catch (err) {
+    console.warn('[tab-out] Could not persist theme:', err);
+  }
+}
 
 /**
  * playCloseSound()
@@ -1202,6 +1280,16 @@ document.addEventListener('click', async (e) => {
     return;
   }
 
+  if (action === 'open-chrome-new-tab') {
+    await openChromeNewTab();
+    return;
+  }
+
+  if (action === 'toggle-theme') {
+    await toggleTheme();
+    return;
+  }
+
   const card = actionEl.closest('.mission-card');
 
   // ---- Expand overflow chips ("+N more") ----
@@ -1479,4 +1567,4 @@ document.addEventListener('input', async (e) => {
 /* ----------------------------------------------------------------
    INITIALIZE
    ---------------------------------------------------------------- */
-renderDashboard();
+initTheme().finally(renderDashboard);

@@ -6,6 +6,8 @@ Tab Out is a Chrome extension that replaces your new tab page with a dashboard o
 
 No server. No account. No external API calls. Just a Chrome extension.
 
+This version is developed as a personal fork based on the original open-source project by [Zara](https://github.com/zarazhangrui/tab-out).
+
 ---
 
 ## Install with a coding agent
@@ -28,6 +30,8 @@ The agent will walk you through it. Takes about 1 minute.
 - **Duplicate detection** flags when you have the same page open twice, with one-click cleanup
 - **Click any tab to jump to it** across windows, no new tab opened
 - **Save for later** bookmark tabs to a checklist before closing them
+- **Open Chrome's built-in new tab page** from the footer when you want the original Chrome experience
+- **Dark theme toggle** in the header, with your preference saved locally
 - **Localhost grouping** shows port numbers next to each tab so you can tell your vibe coding projects apart
 - **Expandable groups** show the first 8 tabs with a clickable "+N more"
 - **100% local** your data never leaves your machine
@@ -65,9 +69,10 @@ You open a new tab
   -> Click any tab title to jump to it
   -> Close groups you're done with (swoosh + confetti)
   -> Save tabs for later before closing them
+  -> Toggle dark mode or open Chrome's original new tab page when needed
 ```
 
-Everything runs inside the Chrome extension. No external server, no API calls, no data sent anywhere. Saved tabs are stored in `chrome.storage.local`.
+Everything runs inside the Chrome extension. No external server, no API calls, no data sent anywhere. Saved tabs and theme preference are stored in `chrome.storage.local`.
 
 ---
 
